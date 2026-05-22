@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loan Application — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .app-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+    .page-header { margin-bottom: 2.5rem; }
+    .page-header .chip { margin-bottom: 1rem; }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .page-header p { color: var(--text-muted); font-size: 0.93rem; }
+
+    .form-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } .form-grid .full { grid-column: 1; } }
+    .field { display: flex; flex-direction: column; }
+
+    .submit-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .submit-btn { padding: 0.9rem 2.5rem; font-size: 0.95rem; }
+    .note { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Progress indicator */
+    .progress-steps {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .step-dot {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background var(--transition);
+    }
+    .step-dot.active { background: var(--accent); }
+
+    /* Loading overlay */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,15,30,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .loading-overlay.active { display: flex; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-family: var(--font-display); font-size: 0.9rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Analysing your application…</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/index1">Dashboard</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="/app" class="active">Apply</a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="app-wrap">
+      <div class="page-header fade-up">
+        <div class="chip chip-accent">✦ AI Prediction</div>
+        <h1>Loan Application</h1>
+        <p>Fill in your details below. Our XGBoost model will predict your approval instantly.</p>
+      </div>
+
+      <div class="progress-steps fade-up-2">
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot active"></div>
+      </div>
+
+      <form action="/loan-form" method="POST" onsubmit="showLoading()">
+
+        <!-- Personal Info -->
+        <div class="form-section fade-up-2">
+          <div class="section-title">01 — Personal Information</div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="person_age">Age</label>
+              <input type="number" id="person_age" name="person_age" placeholder="e.g. 28" min="18" max="65" required/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="person_gender">Gender</label>
+              <select id="person_gender" name="person_gender" required>
+                <option value="" disabled selected>Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="person_education">Education Level</label>
+              <select id="person_education" name="person_education" required>
+                <option value="" disabled selected>Select education</option>
+                <option value="High School">High School</option>
+                <option value="Bachelor">Bachelor's Degree</option>
+                <option value="Master">Master's Degree</option>
+                <option value="Doctorate">Doctorate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="person_home_ownership">Home Ownership</label>
+              <select id="person_home_ownership" name="person_home_ownership" required>
+                <option value="" disabled selected>Select ownership</option>
+                <option value="RENT">Rent</option>
+                <option value="OWN">Own</option>
+                <option value="MORTGAGE">Mortgage</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="person_income">Annual Income (₹)</label>
+              <input type="number" id="person_income" name="person_income" placeholder="e.g. 600000" min="10000" required/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="person_emp_exp">Employment Experience (yrs)</label>
+              <input type="number" id="person_emp_exp" name="person_emp_exp" placeholder="e.g. 4" min="0" max="50" required/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loan Details -->
+        <div class="form-section fade-up-3">
+          <div class="section-title">02 — Loan Details</div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="loan_amnt">Loan Amount (₹)</label>
+              <input type="number" id="loan_amnt" name="loan_amnt" placeholder="e.g. 200000" min="1000" required/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="loan_intent">Loan Purpose</label>
+              <select id="loan_intent" name="loan_intent" required>
+                <option value="" disabled selected>Select purpose</option>
+                <option value="PERSONAL">Personal</option>
+                <option value="EDUCATION">Education</option>
+                <option value="MEDICAL">Medical</option>
+                <option value="VENTURE">Venture / Business</option>
+                <option value="HOMEIMPROVEMENT">Home Improvement</option>
+                <option value="DEBTCONSOLIDATION">Debt Consolidation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="loan_int_rate">Interest Rate (%)</label>
+              <input type="number" id="loan_int_rate" name="loan_int_rate" step="0.01" placeholder="e.g. 12.5" required/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cb_person_cred_hist_length">Credit History Length (yrs)</label>
+              <input type="number" id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" placeholder="e.g. 5" min="0" required/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Credit Profile -->
+        <div class="form-section fade-up-4">
+          <div class="section-title">03 — Credit Profile</div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="credit_score">Credit Score</label>
+              <input type="number" id="credit_score" name="credit_score" placeholder="300–900" min="300" max="900" required/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="previous_loan_defaults_on_file">Previous Defaults?</label>
+              <select id="previous_loan_defaults_on_file" name="previous_loan_defaults_on_file" required>
+                <option value="" disabled selected>Select option</option>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-area fade-up-4">
+          <button type="submit" class="btn btn-primary submit-btn">Predict My Eligibility →</button>
+          <span class="note">🔒 Your data is not stored</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function showLoading() {
+      document.getElementById('loading').classList.add('active');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Chatbot — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .chat-layout {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 64px);
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .bot-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      border: 1.5px solid rgba(0,212,160,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .bot-info h2 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .bot-info p { font-size: 0.8rem; color: var(--text-muted); }
+    .online-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      margin-right: 5px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem 0;
+    }
+    .msg {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      max-width: 85%;
+      animation: fadeUp 0.3s ease both;
+    }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+    .msg-avatar.bot { background: var(--accent-glow); border: 1px solid rgba(0,212,160,0.25); }
+    .msg-avatar.user { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.25); }
+    .msg-bubble {
+      padding: 0.8rem 1.1rem;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .msg.bot .msg-bubble {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user .msg-bubble {
+      background: rgba(0,212,160,0.12);
+      border: 1px solid rgba(0,212,160,0.2);
+      color: var(--text);
+      border-bottom-right-radius: 4px;
+    }
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 0.85rem 1.1rem;
+    }
+    .typing-indicator span {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-7px);} }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .suggestion-btn {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .suggestion-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 0.75rem;
+      transition: border-color var(--transition);
+    }
+    .input-row:focus-within { border-color: var(--accent); }
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.5rem 0;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      box-shadow: none;
+    }
+    .send-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--navy);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: all var(--transition);
+      padding: 0;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .send-btn:hover { background: #00f0b5; transform: none; box-shadow: none; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/index1">Dashboard</a>
+      <a href="/chatbot" class="active">Chatbot</a>
+      <a href="/app">Apply</a>
+    </div>
+  </nav>
+
+  <div class="page" style="height: calc(100vh - 64px); display:flex; flex-direction:column;">
+    <div class="chat-layout">
+      <div class="chat-header fade-up">
+        <div class="bot-avatar">🤖</div>
+        <div class="bot-info">
+          <h2>Loan AI Assistant</h2>
+          <p><span class="online-dot"></span>Online — powered by Flan-T5</p>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="msg-avatar bot">🤖</div>
+          <div class="msg-bubble">
+            👋 Hi! I'm your Loan AI Assistant. Ask me about EMI, credit score, eligibility, interest rates, or loan types.<br/><br/>
+            Or say <strong>"predict"</strong> to check your loan eligibility!
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        <button class="suggestion-btn" onclick="sendSuggestion('What is my EMI?')">What is EMI?</button>
+        <button class="suggestion-btn" onclick="sendSuggestion('How can I improve my credit score?')">Improve credit score</button>
+        <button class="suggestion-btn" onclick="sendSuggestion('What documents do I need?')">Required documents</button>
+        <button class="suggestion-btn" onclick="sendSuggestion('Check my loan eligibility')">Check eligibility</button>
+      </div>
+
+      <div class="input-row">
+        <input class="chat-input" id="chat-input" placeholder="Ask anything about loans…" autocomplete="off"/>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById('messages');
+    const inputEl = document.getElementById('chat-input');
+
+    function scrollBottom() {
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function appendMsg(text, role) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = `
+        <div class="msg-avatar ${role}">${role === 'bot' ? '🤖' : '👤'}</div>
+        <div class="msg-bubble">${text.replace(/\n/g,'<br/>')}</div>
+      `;
+      messagesDiv.appendChild(div);
+      scrollBottom();
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg bot';
+      div.id = 'typing';
+      div.innerHTML = `<div class="msg-avatar bot">🤖</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+      messagesDiv.appendChild(div);
+      scrollBottom();
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typing');
+      if (t) t.remove();
+    }
+
+    async function sendMessage() {
+      const msg = inputEl.value.trim();
+      if (!msg) return;
+      inputEl.value = '';
+      document.getElementById('suggestions').style.display = 'none';
+      appendMsg(msg, 'user');
+      showTyping();
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        removeTyping();
+        if (data.action === 'redirect') {
+          appendMsg(data.reply, 'bot');
+          setTimeout(() => window.location.href = data.redirect_url, 1200);
+        } else {
+          appendMsg(data.reply, 'bot');
+        }
+      } catch(e) {
+        removeTyping();
+        appendMsg('Sorry, something went wrong. Please try again.', 'bot');
+      }
+    }
+
+    function sendSuggestion(text) {
+      inputEl.value = text;
+      sendMessage();
+    }
+
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  </script>
+</body>
+</html>

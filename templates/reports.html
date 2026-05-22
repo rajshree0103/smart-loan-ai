@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reports — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .reports-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+    .page-header { margin-bottom: 2.5rem; }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .page-header p { color: var(--text-muted); font-size: 0.93rem; }
+
+    .report-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      transition: border-color var(--transition);
+    }
+    .report-card:hover { border-color: rgba(0,212,160,0.3); }
+    .report-icon {
+      width: 60px; height: 60px;
+      border-radius: 14px;
+      background: rgba(0,212,160,0.1);
+      border: 1px solid rgba(0,212,160,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+    .report-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .report-info p { font-size: 0.85rem; color: var(--text-muted); }
+    .report-actions { margin-left: auto; flex-shrink: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .empty-state p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/index1">Dashboard</a>
+      <a href="/app">Apply</a>
+      <a href="/reports" class="active">Reports</a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="reports-wrap">
+      <div class="page-header fade-up">
+        <div class="chip chip-accent">✦ Advisory Reports</div>
+        <h1>Your Reports</h1>
+        <p>Download your loan advisory PDF with charts and personalised analysis.</p>
+      </div>
+
+      {% if report_exists %}
+      <div class="report-card fade-up-2">
+        <div class="report-icon">📄</div>
+        <div class="report-info">
+          <h3>Loan Advisory Report</h3>
+          <p>Includes financial overview charts, decision breakdown, and credit analysis.</p>
+        </div>
+        <div class="report-actions">
+          <a href="{{ download_link }}">
+            <button class="btn btn-primary">Download PDF</button>
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state fade-up-2">
+        <div class="empty-icon">📭</div>
+        <h3>No reports yet</h3>
+        <p>Submit a loan application first to generate your advisory report.</p>
+        <a href="/app"><button class="btn btn-primary">Apply Now →</button></a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

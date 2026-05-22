@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .dashboard {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+    .dash-greeting {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .dash-title {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 2.5rem;
+    }
+    .dash-title span { color: var(--accent); }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .dash-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .dash-card:hover {
+      border-color: rgba(0,212,160,0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+      opacity: 1;
+    }
+    .dash-card-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .icon-green { background: rgba(0,212,160,0.12); border: 1px solid rgba(0,212,160,0.2); }
+    .icon-blue { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.2); }
+    .icon-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.2); }
+    .icon-amber { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.2); }
+    .dash-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .dash-card p { font-size: 0.87rem; color: var(--text-muted); line-height: 1.55; }
+    .dash-card .arrow {
+      margin-top: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-family: var(--font-display);
+      letter-spacing: 0.05em;
+    }
+    .info-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .info-bar p { font-size: 0.88rem; color: var(--text-muted); }
+    .info-bar strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/index1" class="active">Dashboard</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="/app">Apply</a>
+      <a href="/reports">Reports</a>
+      <a href="/" onclick="localStorage.clear()"><button class="btn btn-outline" style="padding:0.45rem 1rem;font-size:0.8rem">Sign Out</button></a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="dashboard">
+      <div class="dash-greeting fade-up" id="greeting-text">Good morning</div>
+      <div class="dash-title fade-up-2">What would you like to <span>do today?</span></div>
+
+      <div class="dash-grid">
+        <a href="/app" class="dash-card fade-up">
+          <div class="dash-card-icon icon-green">📊</div>
+          <h3>Check Loan Eligibility</h3>
+          <p>Fill out the form and get an instant AI prediction on your loan approval chances.</p>
+          <div class="arrow">Start application →</div>
+        </a>
+        <a href="/chatbot" class="dash-card fade-up-2">
+          <div class="dash-card-icon icon-blue">💬</div>
+          <h3>Talk to AI Assistant</h3>
+          <p>Ask questions about EMI calculations, credit scores, loan types, or eligibility rules.</p>
+          <div class="arrow">Open chatbot →</div>
+        </a>
+        <a href="/reports" class="dash-card fade-up-3">
+          <div class="dash-card-icon icon-purple">📄</div>
+          <h3>Download Report</h3>
+          <p>Access your last loan advisory report with charts and personalized analysis.</p>
+          <div class="arrow">View reports →</div>
+        </a>
+        <a href="#" class="dash-card fade-up-4">
+          <div class="dash-card-icon icon-amber">🎓</div>
+          <h3>Loan Education</h3>
+          <p>Learn about interest rates, credit history, EMI planning and more.</p>
+          <div class="arrow">Coming soon →</div>
+        </a>
+      </div>
+
+      <div class="info-bar fade-up-4">
+        <p>Logged in as <strong id="user-email">Guest</strong></p>
+        <div class="chip chip-accent">✦ Model: XGBoost + Flan-T5</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const email = localStorage.getItem('userEmail');
+    if (email) document.getElementById('user-email').textContent = email;
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('greeting-text').textContent = greet;
+  </script>
+</body>
+</html>

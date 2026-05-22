@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartLoan — AI-Powered Loan Advisory</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 800px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-top: 5rem;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.04em;
+    }
+    .divider-line {
+      height: 1px;
+      background: var(--border);
+      margin: 4rem auto;
+      max-width: 900px;
+    }
+    .features {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 2rem 5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .feature-card:hover {
+      border-color: rgba(0,212,160,0.3);
+      transform: translateY(-3px);
+    }
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(0,212,160,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .feature-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/chatbot">Chatbot</a>
+      <a href="/app">Apply</a>
+      <a href="/login"><button class="btn btn-primary" style="padding:0.5rem 1.2rem">Sign In</button></a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <section class="hero">
+      <div class="hero-eyebrow fade-up">✦ AI-Powered Loan Intelligence</div>
+      <h1 class="fade-up-2">Know Your Loan <br/><span class="highlight">Before You Apply</span></h1>
+      <p class="hero-sub fade-up-3">Instant eligibility predictions powered by machine learning. Get a full advisory report in seconds.</p>
+      <div class="hero-cta fade-up-4">
+        <a href="/app"><button class="btn btn-primary">Check Eligibility →</button></a>
+        <a href="/chatbot"><button class="btn btn-outline">Chat with AI</button></a>
+      </div>
+
+      <div class="stats-row fade-up-4">
+        <div class="stat">
+          <div class="stat-num">45K+</div>
+          <div class="stat-label">Training Records</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">XGBoost</div>
+          <div class="stat-label">ML Model</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Loan Categories</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">PDF</div>
+          <div class="stat-label">Advisory Report</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <div class="features">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Chatbot</h3>
+        <p>Ask anything about EMI, eligibility, credit score, or loan types. Powered by Flan-T5.</p>
+      </div>
+      <div class="feature-card fade-up-2">
+        <div class="feature-icon">📊</div>
+        <h3>Smart Prediction</h3>
+        <p>XGBoost model trained on real loan data gives you accurate approval probability.</p>
+      </div>
+      <div class="feature-card fade-up-3">
+        <div class="feature-icon">📄</div>
+        <h3>PDF Report</h3>
+        <p>Download a full advisory report with charts and personalized recommendations.</p>
+      </div>
+      <div class="feature-card fade-up-4">
+        <div class="feature-icon">🔒</div>
+        <h3>Private & Secure</h3>
+        <p>Your data is only used for prediction. Nothing is stored after your session ends.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

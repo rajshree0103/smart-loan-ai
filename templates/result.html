@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    .result-wrap { max-width: 680px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+    .verdict-badge {
+      width: 110px; height: 110px; border-radius: 50%;
+      margin: 0 auto 2rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem; position: relative;
+    }
+    .verdict-badge.approved { background: rgba(0,212,160,0.12); border: 2px solid rgba(0,212,160,0.4); box-shadow: 0 0 40px rgba(0,212,160,0.2); }
+    .verdict-badge.rejected { background: rgba(248,113,113,0.1); border: 2px solid rgba(248,113,113,0.35); box-shadow: 0 0 40px rgba(248,113,113,0.15); }
+    .verdict-badge.flagged  { background: rgba(251,191,36,0.1); border: 2px solid rgba(251,191,36,0.35); box-shadow: 0 0 40px rgba(251,191,36,0.15); }
+    @keyframes pop { 0%{transform:scale(0.6);opacity:0;} 80%{transform:scale(1.05);} 100%{transform:scale(1);opacity:1;} }
+    .verdict-badge { animation: pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .verdict-title { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center; }
+    .verdict-title.approved { color: var(--accent); }
+    .verdict-title.rejected { color: var(--danger); }
+    .verdict-title.flagged  { color: #fbbf24; }
+    .verdict-sub { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2.5rem; text-align: center; }
+    .detail-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+    .detail-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-family: var(--font-display); }
+    .detail-value { font-size: 0.95rem; color: var(--text); line-height: 1.6; }
+    .risk-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; font-family: var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+    .risk-HIGH    { background: rgba(220,38,38,0.15); color: #fca5a5; border: 1px solid rgba(220,38,38,0.3); }
+    .risk-MEDIUM  { background: rgba(251,191,36,0.15); color: #fde68a; border: 1px solid rgba(251,191,36,0.3); }
+    .risk-LOW     { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+    .risk-SAFE    { background: rgba(0,212,160,0.1); color: var(--accent); border: 1px solid rgba(0,212,160,0.2); }
+    .fraud-card { background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.25); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+    .fraud-flag { font-size: 0.88rem; color: #fca5a5; margin-bottom: 0.5rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+    .safe-card { background: rgba(0,212,160,0.06); border: 1px solid rgba(0,212,160,0.2); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--accent); }
+    .confidence-bar-wrap { background: var(--navy-light); border-radius: 999px; height: 8px; margin-top: 0.5rem; overflow: hidden; }
+    .confidence-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #3b82f6); transition: width 1s ease; }
+    .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav class="nav">
+    <div class="nav-logo">Smart<span>Loan</span></div>
+    <div class="nav-links">
+      <a href="/index1">Dashboard</a>
+      <a href="/app">Apply Again</a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="result-wrap">
+      {% set is_approved = 'Approved' in status %}
+      {% set is_flagged  = 'Flagged' in status %}
+      {% set badge_class = 'approved' if is_approved else 'flagged' if is_flagged else 'rejected' %}
+
+      <div class="verdict-badge {{ badge_class }} fade-up">
+        {{ '✓' if is_approved else '⚠' if is_flagged else '✗' }}
+      </div>
+
+      <div class="verdict-title {{ badge_class }} fade-up-2">{{ status }}</div>
+      <div class="verdict-sub fade-up-2">
+        {% if is_approved %}Great news! Based on your profile, you qualify for this loan.
+        {% elif is_flagged %}Your application has been flagged for review due to suspicious patterns.
+        {% else %}Based on your current profile, this loan could not be approved.{% endif %}
+      </div>
+
+      <!-- Confidence -->
+      <div class="detail-card fade-up-3">
+        <div class="detail-label">AI Confidence Score</div>
+        <div class="detail-value" style="font-size:1.3rem;font-weight:700;color:var(--accent)">{{ confidence }}</div>
+        <div class="confidence-bar-wrap" style="margin-top:0.6rem">
+          <div class="confidence-bar" id="conf-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Risk Level -->
+      <div class="detail-card fade-up-3">
+        <div class="detail-label">Fraud Risk Assessment</div>
+        <div class="detail-value">
+          <span class="risk-badge risk-{{ risk_level }}">
+            {% if risk_level == 'HIGH' %}🚨{% elif risk_level == 'MEDIUM' %}⚠️{% else %}✓{% endif %}
+            Risk: {{ risk_level }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Decision Reason -->
+      <div class="detail-card fade-up-3">
+        <div class="detail-label">Decision Reasons</div>
+        <div class="detail-value">{{ reason }}</div>
+      </div>
+
+      <!-- Fraud Flags -->
+      {% if fraud_flags %}
+      <div class="fraud-card fade-up-4">
+        <div class="detail-label" style="color:#fca5a5;margin-bottom:0.75rem">⚠ Suspicious Pattern Flags</div>
+        {% for flag in fraud_flags %}
+        <div class="fraud-flag">⚠ {{ flag }}</div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="safe-card fade-up-4">✓ No suspicious patterns detected — application appears legitimate</div>
+      {% endif %}
+
+      <!-- Tips if rejected -->
+      {% if not is_approved and not is_flagged %}
+      <div class="detail-card fade-up-4" style="border-color:rgba(59,130,246,0.25)">
+        <div class="detail-label" style="color:#93c5fd">💡 Tips to Improve</div>
+        <div class="detail-value">Improve your credit score, reduce existing EMIs, or apply for a smaller loan amount. A co-applicant with strong credit can also help.</div>
+      </div>
+      {% endif %}
+
+      <div class="actions fade-up-4">
+        <a href="/download-report"><button class="btn btn-primary">Download PDF Report</button></a>
+        <a href="/app"><button class="btn btn-outline">Apply Again</button></a>
+        <a href="/chatbot"><button class="btn btn-outline">Ask AI Assistant</button></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const conf = parseFloat("{{ confidence }}") || 0;
+    setTimeout(() => {
+      document.getElementById('conf-bar').style.width = conf + '%';
+    }, 300);
+  </script>
+</body>
+</html>

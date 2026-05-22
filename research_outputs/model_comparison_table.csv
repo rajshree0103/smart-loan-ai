@@ -1,0 +1,8 @@
+Model,Accuracy,Precision,Recall,F1-Score,AUC-ROC
+XGBoost,93.7,88.83,81.95,85.25,97.93
+Random Forest,92.77,88.79,77.2,82.59,97.38
+Gradient Boosting,92.2,87.38,75.85,81.21,97.07
+Decision Tree,91.81,89.64,71.4,79.49,96.29
+Logistic Regression,89.68,77.79,74.95,76.34,95.14
+K-Nearest Neighbors,89.52,78.1,73.45,75.7,92.68
+Naive Bayes,73.63,45.73,99.85,62.73,94.17

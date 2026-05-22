@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — SmartLoan</title>
+  <link rel="stylesheet" href="/static/css/base.css"/>
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-header { text-align: center; margin-bottom: 2.5rem; }
+    .login-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+    .login-logo span { color: var(--accent); }
+    .login-header h1 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .login-header p { color: var(--text-muted); font-size: 0.9rem; }
+    .login-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+    }
+    .field { margin-bottom: 1.25rem; }
+    .submit-btn {
+      width: 100%;
+      padding: 0.9rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .divider {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .signup-link { text-align: center; font-size: 0.88rem; color: var(--text-muted); margin-top: 1.25rem; }
+    .error-msg {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .password-wrap { position: relative; }
+    .eye-btn {
+      position: absolute;
+      right: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.2rem;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="login-wrap fade-up">
+    <div class="login-header">
+      <a href="/" class="login-logo">Smart<span>Loan</span></a>
+      <h1>Welcome back</h1>
+      <p>Sign in to access your loan dashboard</p>
+    </div>
+
+    <div class="login-card">
+      <div class="error-msg" id="error-msg">Invalid email or password. Please try again.</div>
+
+      <div class="field">
+        <label class="field-label" for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+          <button class="eye-btn" type="button" onclick="togglePassword()" id="eye-btn">👁</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary submit-btn" onclick="login()">Sign In →</button>
+
+      <div class="divider">or</div>
+      <a href="/app"><button class="btn btn-outline submit-btn" style="margin-top:0">Continue as Guest</button></a>
+
+      <div class="signup-link">Don't have an account? <a href="#">Sign up free</a></div>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+    function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('error-msg');
+      if (email && password) {
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userEmail', email);
+        window.location.href = '/index1';
+      } else {
+        err.style.display = 'block';
+        setTimeout(() => err.style.display = 'none', 3000);
+      }
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>
